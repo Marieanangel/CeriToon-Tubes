@@ -68,9 +68,24 @@
                                     Rp {{ number_format($book->price, 0, ',', '.') }}
                                 </p>
                             </div>
-                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
-                                Buy Now
-                            </button>
+                            @auth
+                                @if(auth()->user()->hasAccessToBook($book->id))
+                                    <a href="{{ route('book.read', [$book->id, $book->chapters->first()->id ?? 1]) }}" 
+                                       class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                        Read Now
+                                    </a>
+                                @else
+                                    <a href="{{ route('checkout', $book->id) }}" 
+                                       class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                        Buy Now
+                                    </a>
+                                @endif
+                            @else
+                                <a href="{{ route('login') }}" 
+                                   class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                    Login to Buy
+                                </a>
+                            @endauth
                         </div>
                     </div>
                 </div>

@@ -17,7 +17,7 @@ class OpenLibraryService
      */
     public function searchByIsbn(string $isbn): ?array
     {
-        $response = Http::get("{$this->baseUrl}/isbn/{$isbn}.json");
+        $response = Http::get("{$this->baseUrl}/isbn/{$isbn}");
 
         if ($response->successful()) {
             return $this->fetchWorkData($response->json());
@@ -29,11 +29,11 @@ class OpenLibraryService
     /**
      * Search for books by title
      */
-    public function searchByTitle(string $title, int $limit = 10): array
+    public function searchByTitle(string $title, int $page = 1): array
     {
         $response = Http::get("{$this->baseUrl}/search.json", [
-            'title' => $title,
-            'limit' => $limit,
+            'q' => $title,
+            'page' => $page,
         ]);
 
         if ($response->successful()) {

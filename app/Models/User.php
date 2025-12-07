@@ -45,4 +45,23 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function purchasedBooks()
+    {
+        return $this->belongsToMany(Book::class, 'transactions')
+            ->wherePivot('status', 'settlement');
+    }
+
+    public function hasAccessToBook($bookId): bool
+    {
+        return $this->transactions()
+            ->where('book_id', $bookId)
+            ->where('status', 'settlement')
+            ->exists();
+    }
 }
