@@ -19,3 +19,8 @@ Route::view('profile', 'profile')
     ->name('profile');
 
 require __DIR__.'/auth.php';
+
+Route::post('/github/webhook', function () {
+    return response()->json(['ok' => true]);
+});
+
