@@ -1,0 +1,18 @@
+#! app-C:\laragon\CODE\CeriToon-Cloud-Tubes-persistentVolumeClaim.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: app-c--laragon-code-ceritoon-cloud-tubes
+    namespace: ceritoon-cloud-tubes
+    labels:
+        com.docker.compose.service: app
+        com.docker.compose.volume: C:\laragon\CODE\CeriToon-Cloud-Tubes
+spec:
+    accessModes:
+        # TODO would need to check which services use this volume
+        - ReadWriteOnce
+    volumeMode: Filesystem
+    resources:
+        requests:
+            storage: 100Mi

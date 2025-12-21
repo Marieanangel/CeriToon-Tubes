@@ -1,0 +1,9 @@
+#! app-C:\laragon\CODE\CeriToon-Cloud-Tubes-persistentVolumeClaim.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: app-c--laragon-code-ceritoon-cloud-tubes
+    namespace: ceritoon-cloud-tubes
+spec:
+    storageClassName: "hostpath" # see docker/desktop-storage-provisioner

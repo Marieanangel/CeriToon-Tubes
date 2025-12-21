@@ -1,0 +1,146 @@
+#! app-deployment.yaml
+# Generated code, do not edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: app
+    namespace: ceritoon-cloud-tubes
+    labels:
+        com.docker.compose.project: ceritoon-cloud-tubes
+        com.docker.compose.service: app
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            com.docker.compose.project: ceritoon-cloud-tubes
+            com.docker.compose.service: app
+    strategy:
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                com.docker.compose.project: ceritoon-cloud-tubes
+                com.docker.compose.service: app
+                com.docker.compose.network.default: "true"
+        spec:
+            containers:
+                - name: ceritoon-app
+                  image: ceritoon-cloud-tubes-app
+                  imagePullPolicy: IfNotPresent
+                  env:
+                    - name: APP_DEBUG
+                      value: "true"
+                    - name: APP_ENV
+                      value: "local"
+                    - name: APP_FAKER_LOCALE
+                      value: "en_US"
+                    - name: APP_FALLBACK_LOCALE
+                      value: "en"
+                    - name: APP_KEY
+                      value: "base64:Omrz7KtJ1yzmvM8G6fRX8sVZlo/o603bbHigUnEKv9A="
+                    - name: APP_LOCALE
+                      value: "en"
+                    - name: APP_MAINTENANCE_DRIVER
+                      value: "file"
+                    - name: APP_MAINTENANCE_STORE
+                      value: "database"
+                    - name: APP_NAME
+                      value: "ceritoon"
+                    - name: APP_URL
+                      value: "http://localhost:8000"
+                    - name: AWS_ACCESS_KEY_ID
+                      value: ""
+                    - name: AWS_BUCKET
+                      value: ""
+                    - name: AWS_DEFAULT_REGION
+                      value: "us-east-1"
+                    - name: AWS_SECRET_ACCESS_KEY
+                      value: ""
+                    - name: AWS_USE_PATH_STYLE_ENDPOINT
+                      value: "false"
+                    - name: BCRYPT_ROUNDS
+                      value: "12"
+                    - name: BROADCAST_CONNECTION
+                      value: "log"
+                    - name: CACHE_DRIVER
+                      value: "file"
+                    - name: CACHE_PREFIX
+                      value: ""
+                    - name: CACHE_STORE
+                      value: "database"
+                    - name: DB_CONNECTION
+                      value: "mysql"
+                    - name: DB_DATABASE
+                      value: "ceritoon"
+                    - name: DB_HOST
+                      value: "mysql"
+                    - name: DB_PASSWORD
+                      value: "root"
+                    - name: DB_PORT
+                      value: "3306"
+                    - name: DB_USERNAME
+                      value: "root"
+                    - name: FILESYSTEM_DISK
+                      value: "local"
+                    - name: LOG_CHANNEL
+                      value: "stack"
+                    - name: LOG_DEPRECATIONS_CHANNEL
+                      value: "null"
+                    - name: LOG_LEVEL
+                      value: "debug"
+                    - name: LOG_STACK
+                      value: "single"
+                    - name: MAIL_FROM_ADDRESS
+                      value: "hello@example.com"
+                    - name: MAIL_FROM_NAME
+                      value: "ceritoon"
+                    - name: MAIL_HOST
+                      value: "127.0.0.1"
+                    - name: MAIL_MAILER
+                      value: "log"
+                    - name: MAIL_PASSWORD
+                      value: "null"
+                    - name: MAIL_PORT
+                      value: "2525"
+                    - name: MAIL_SCHEME
+                      value: "null"
+                    - name: MAIL_USERNAME
+                      value: "null"
+                    - name: MEMCACHED_HOST
+                      value: "127.0.0.1"
+                    - name: PHP_CLI_SERVER_WORKERS
+                      value: "4"
+                    - name: QUEUE_CONNECTION
+                      value: "sync"
+                    - name: REDIS_CLIENT
+                      value: "phpredis"
+                    - name: REDIS_HOST
+                      value: "127.0.0.1"
+                    - name: REDIS_PASSWORD
+                      value: "null"
+                    - name: REDIS_PORT
+                      value: "6379"
+                    - name: SESSION_DOMAIN
+                      value: "null"
+                    - name: SESSION_DRIVER
+                      value: "file"
+                    - name: SESSION_ENCRYPT
+                      value: "false"
+                    - name: SESSION_LIFETIME
+                      value: "120"
+                    - name: SESSION_PATH
+                      value: "/"
+                    - name: VITE_APP_NAME
+                      value: "ceritoon"
+                  ports:
+                    - name: app-9000
+                      containerPort: 9000
+                    - name: app-80
+                      containerPort: 80
+                  volumeMounts:
+                    - name: var-www
+                      mountPath: /var/www
+            volumes:
+                - name: var-www
+                  hostPath:
+                    path: C:\laragon\CODE\CeriToon-Cloud-Tubes
