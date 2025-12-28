@@ -4,7 +4,6 @@ pipeline {
 
         stage('Check Docker') {
             steps {
-                bat '"C:\\Windows\\System32\\where.exe" docker'
                 bat '"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe" --version'
             }
         }
