@@ -8,17 +8,26 @@ class MyCollection extends Component
 {
     public function render()
     {
-        $purchasedBooks = auth()->user()
+        $bookIds = auth()->user()
             ->transactions()
             ->where('status', 'settlement')
-            ->with('book.author', 'book.genres')
+            ->pluck('book_id')
+            ->unique();
+            
+        $books = \App\Models\Book::whereIn('id', $bookIds)
+            ->with(['author', 'genres', 'readingProgress' => function($query) {
+                $query->where('user_id', auth()->id())->with('lastReadChapter');
+            }])
+            ->withCount(['chapters', 'chapters as read_chapters_count' => function ($query) {
+                $query->whereHas('chapterReads', function ($q) {
+                    $q->where('user_id', auth()->id());
+                });
+            }])
             ->latest()
-            ->get()
-            ->pluck('book')
-            ->unique('id');
+            ->get();
 
         return view('livewire.my-collection', [
-            'books' => $purchasedBooks
+            'books' => $books
         ]);
     }
 }

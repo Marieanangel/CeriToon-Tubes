@@ -22,4 +22,9 @@ class Chapter extends Model
     {
         return $this->belongsTo(Book::class);
     }
+
+    public function chapterReads()
+    {
+        return $this->hasMany(ChapterRead::class);
+    }
 }

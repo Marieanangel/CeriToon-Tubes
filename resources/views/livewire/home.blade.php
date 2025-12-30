@@ -13,7 +13,12 @@
                     <a href="{{ route('book.detail', $book->id) }}" 
                        class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
                         <!-- Book Cover -->
-                        <div class="aspect-[3/4] bg-gray-200">
+                        <div class="aspect-[3/4] bg-gray-200 relative">
+                            @if(in_array($book->id, $purchasedBookIds))
+                                <div class="absolute top-2 right-2 bg-green-500 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-md z-10">
+                                    Purchased
+                                </div>
+                            @endif
                             @if($book->cover_image)
                                 <img src="{{ Str::startsWith($book->cover_image, ['http://', 'https://']) ? $book->cover_image : Storage::url($book->cover_image) }}" 
                                      alt="{{ $book->title }}"

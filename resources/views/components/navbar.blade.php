@@ -17,9 +17,18 @@
                     
                     <!-- User Dropdown -->
                     <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="flex items-center text-white hover:text-gray-200 font-medium">
-                            <span>{{ auth()->user()->name }}</span>
-                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button @click="open = !open" class="flex items-center text-white hover:text-gray-200 font-medium focus:outline-none gap-2">
+                            <div class="flex items-center gap-2">
+                                @if(auth()->user()->avatar)
+                                    <img src="{{ Str::startsWith(auth()->user()->avatar, ['http', 'https']) ? auth()->user()->avatar : Storage::url(auth()->user()->avatar) }}" 
+                                         class="w-8 h-8 rounded-full object-cover border-2 border-white/20" 
+                                         alt="{{ auth()->user()->name }}">
+                                @endif
+                                <span x-data="{{ json_encode(['name' => auth()->user()->name]) }}" 
+                                      x-text="name.split(' ')[0]" 
+                                      x-on:profile-updated.window="name = $event.detail.name"></span>
+                            </div>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
@@ -31,14 +40,14 @@
                              x-transition:leave="transition ease-in duration-75"
                              x-transition:leave-start="transform opacity-100 scale-100"
                              x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50"
+                             class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 text-gray-700"
                              style="display: none;">
-                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm hover:bg-gray-100">
                                 Profile
                             </a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <button type="submit" class="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">
                                     Logout
                                 </button>
                             </form>
@@ -53,9 +62,11 @@
                     </a>
                 @endauth
                 
-                <a href="/admin" class="text-white hover:text-gray-200 font-medium ml-4">
-                    Admin
-                </a>
+                @if(auth()->check() && auth()->user()->isAdmin())
+                    <a href="/admin" class="text-white hover:text-gray-200 font-medium ml-4">
+                        Admin
+                    </a>
+                @endif
             </div>
         </div>
     </div>

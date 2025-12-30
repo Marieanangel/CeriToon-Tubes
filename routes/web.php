@@ -33,6 +33,10 @@ Route::view('dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+// Google Login
+Route::get('/auth/google', [App\Http\Controllers\Auth\SocialiteController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [App\Http\Controllers\Auth\SocialiteController::class, 'callback']);
+
 require __DIR__.'/auth.php';
 
 Route::post('/github/webhook', function (Request $request) {

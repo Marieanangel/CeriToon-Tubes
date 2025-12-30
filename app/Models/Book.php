@@ -48,4 +48,9 @@ class Book extends Model
     {
         return $this->price == 0 || $this->chapters()->where('is_preview', false)->doesntExist();
     }
+
+    public function readingProgress()
+    {
+        return $this->hasMany(ReadingProgress::class);
+    }
 }

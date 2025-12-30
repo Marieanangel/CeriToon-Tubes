@@ -31,11 +31,45 @@
                             <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-2">{{ $book->title }}</h3>
                             <p class="text-sm text-gray-600 mb-3">{{ $book->author->name }}</p>
                             
-                            <!-- Read Button -->
-                            <a href="{{ route('book.read', [$book->id, $book->chapters->first()->id ?? 1]) }}" 
-                               class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center font-bold py-2 px-4 rounded-lg transition-colors">
-                                Read Now
-                            </a>
+                            @php
+                                $percent = $book->chapters_count > 0 ? ($book->read_chapters_count / $book->chapters_count) * 100 : 0;
+                            @endphp
+                            
+                            <!-- Progress Bar -->
+                            <div class="mb-4">
+                                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                                    <span>Progress</span>
+                                    <span>{{ round($percent) }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: {{ $percent }}%"></div>
+                                </div>
+                            </div>
+                            
+                            @php
+                                $progress = $book->readingProgress->first();
+                            @endphp
+
+                            @if($progress && $progress->lastReadChapter)
+                                <div class="mb-3 text-xs text-indigo-600 font-medium">
+                                    Last Read: Chapter {{ $progress->lastReadChapter->chapter_number }}
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <a href="{{ route('book.read', [$book->id, $progress->last_read_chapter_id]) }}" 
+                                       class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center font-bold py-2 px-2 rounded-lg transition-colors text-sm">
+                                        Continue
+                                    </a>
+                                    <a href="{{ route('book.detail', $book->id) }}" 
+                                       class="block w-full border border-indigo-600 text-indigo-600 hover:bg-indigo-50 text-center font-bold py-2 px-2 rounded-lg transition-colors text-sm">
+                                        Chapters
+                                    </a>
+                                </div>
+                            @else
+                                <a href="{{ route('book.detail', $book->id) }}" 
+                                   class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center font-bold py-2 px-4 rounded-lg transition-colors">
+                                    View Chapters
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endforeach
