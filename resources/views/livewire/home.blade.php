@@ -15,7 +15,7 @@
                         <!-- Book Cover -->
                         <div class="aspect-[3/4] bg-gray-200">
                             @if($book->cover_image)
-                                <img src="{{ Storage::url($book->cover_image) }}" 
+                                <img src="{{ Str::startsWith($book->cover_image, ['http://', 'https://']) ? $book->cover_image : Storage::url($book->cover_image) }}" 
                                      alt="{{ $book->title }}"
                                      class="w-full h-full object-cover">
                             @else
@@ -46,7 +46,11 @@
                             <!-- Price -->
                             <div class="flex items-center justify-between mt-3">
                                 <span class="text-lg font-bold text-indigo-600">
-                                    Rp {{ number_format($book->price, 0, ',', '.') }}
+                                    @if($book->isFree())
+                                        Free
+                                    @else
+                                        Rp {{ number_format($book->price, 0, ',', '.') }}
+                                    @endif
                                 </span>
                                 <span class="text-sm text-gray-500">
                                     {{ $book->chapters()->where('is_preview', true)->count() }} preview

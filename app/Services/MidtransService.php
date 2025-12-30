@@ -84,19 +84,33 @@ class MidtransService
         $fraudStatus = $notification->fraud_status ?? null;
         $paymentType = $notification->payment_type;
         
-        // Find transaction
+        $transaction = $this->updateTransactionStatus($orderId, $transactionStatus, $fraudStatus, $paymentType, $notificationData);
+
+        return $transaction;
+    }
+
+    /**
+     * Manual status update from Order ID (for localhost/fallback)
+     */
+    public function updateStatus($orderId)
+    {
+        $status = \Midtrans\Transaction::status($orderId);
+        
+        $transactionStatus = $status->transaction_status;
+        $fraudStatus = $status->fraud_status ?? null;
+        $paymentType = $status->payment_type;
+        
+        return $this->updateTransactionStatus($orderId, $transactionStatus, $fraudStatus, $paymentType, $status);
+    }
+
+    private function updateTransactionStatus($orderId, $transactionStatus, $fraudStatus, $paymentType, $responseData)
+    {
         $transaction = Transaction::where('order_id', $orderId)->first();
         
         if (!$transaction) {
             throw new \Exception('Transaction not found for order ID: ' . $orderId);
         }
 
-        // Verify signature
-        if (!$this->verifySignature($notification)) {
-            throw new \Exception('Invalid signature');
-        }
-
-        // Update transaction based on status
         $status = 'pending';
         
         if ($transactionStatus == 'capture') {
@@ -115,7 +129,7 @@ class MidtransService
             'status' => $status,
             'payment_type' => $paymentType,
             'transaction_time' => now(),
-            'midtrans_response' => json_encode($notificationData),
+            'midtrans_response' => json_encode($responseData),
         ]);
 
         return $transaction;

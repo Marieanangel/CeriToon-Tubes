@@ -30,19 +30,7 @@
         <!-- Chapter Navigation -->
         <div class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-center justify-between">
-                @php
-                    $previousChapter = Chapter::where('book_id', $book->id)
-                        ->where('chapter_number', '<', $chapter->chapter_number)
-                        ->where('is_preview', true)
-                        ->orderBy('chapter_number', 'desc')
-                        ->first();
-                    
-                    $nextChapter = Chapter::where('book_id', $book->id)
-                        ->where('chapter_number', '>', $chapter->chapter_number)
-                        ->where('is_preview', true)
-                        ->orderBy('chapter_number', 'asc')
-                        ->first();
-                @endphp
+
 
                 <div>
                     @if($previousChapter)
@@ -75,13 +63,30 @@
                     @else
                         <div class="text-center">
                             <p class="text-gray-600 mb-2">End of free preview</p>
-                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg">
-                                Buy Full Book
-                            </button>
+                            
+                            @if($book->isFree())
+                                <a href="{{ route('book.detail', $book->id) }}" class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                                    Read Full Book
+                                </a>
+                            @else
+                                <a href="{{ route('checkout', $book->id) }}" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                                    Buy Full Book
+                                </a>
+                            @endif
                         </div>
                     @endif
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Scroll to Bottom Button -->
+    <button 
+        onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })"
+        class="fixed bottom-8 right-8 bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-full shadow-lg transition-colors duration-200 z-50"
+        title="Scroll to Bottom">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+    </button>
 </div>

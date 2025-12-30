@@ -14,7 +14,7 @@
                         <!-- Book Cover -->
                         <div class="aspect-[3/4] bg-gray-200">
                             @if($book->cover_image)
-                                <img src="{{ Storage::url($book->cover_image) }}" 
+                                <img src="{{ Str::startsWith($book->cover_image, ['http://', 'https://']) ? $book->cover_image : Storage::url($book->cover_image) }}" 
                                      alt="{{ $book->title }}"
                                      class="w-full h-full object-cover">
                             @else

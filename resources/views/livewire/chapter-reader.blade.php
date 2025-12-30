@@ -77,4 +77,14 @@
             </div>
         </div>
     </div>
+
+    <!-- Scroll to Bottom Button -->
+    <button 
+        onclick="window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })"
+        class="fixed bottom-8 right-8 bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-full shadow-lg transition-colors duration-200 z-50"
+        title="Scroll to Bottom">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+    </button>
 </div>

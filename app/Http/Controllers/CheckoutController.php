@@ -28,18 +28,40 @@ class CheckoutController extends Controller
                 'clientKey' => config('midtrans.client_key'),
             ]);
         } catch (\Exception $e) {
-            return redirect()->back()
-                ->with('error', 'Failed to create transaction: ' . $e->getMessage());
+            dd($e->getMessage());
+            // return redirect()->back()
+            //    ->with('error', 'Failed to create transaction: ' . $e->getMessage());
         }
     }
 
-    public function success()
+    public function success(\Illuminate\Http\Request $request)
     {
-        return view('payment.success');
+        $transactionStatus = 'pending';
+        
+        if ($request->has('order_id')) {
+            try {
+                $midtransService = new \App\Services\MidtransService();
+                $transaction = $midtransService->updateStatus($request->order_id);
+                $transactionStatus = $transaction->status;
+            } catch (\Exception $e) {
+                // Ignore error on checking status, just show default page or log it
+                \Illuminate\Support\Facades\Log::error('Failed to update status on success page: ' . $e->getMessage());
+            }
+        }
+        
+        return view('payment.success', ['status' => $transactionStatus]);
     }
 
-    public function failed()
+    public function failed(\Illuminate\Http\Request $request)
     {
+        if ($request->has('order_id')) {
+            try {
+                $midtransService = new \App\Services\MidtransService();
+                $midtransService->updateStatus($request->order_id);
+            } catch (\Exception $e) {
+                // Ignore
+            }
+        }
         return view('payment.failed');
     }
 }

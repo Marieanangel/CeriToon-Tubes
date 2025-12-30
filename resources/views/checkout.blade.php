@@ -1,6 +1,4 @@
-@extends('layouts.app')
-
-@section('content')
+<x-app-layout>
 <div class="min-h-screen bg-gray-50 py-12">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white rounded-lg shadow-lg overflow-hidden">
@@ -11,7 +9,7 @@
                 <div class="flex items-center mb-8 pb-8 border-b">
                     <div class="w-32 h-44 bg-gray-200 rounded overflow-hidden flex-shrink-0">
                         @if($book->cover_image)
-                            <img src="{{ Storage::url($book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover">
+                            <img src="{{ \Illuminate\Support\Str::startsWith($book->cover_image, ['http://', 'https://']) ? $book->cover_image : Storage::url($book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover">
                         @endif
                     </div>
                     <div class="ml-6">
@@ -69,13 +67,13 @@
         
         snap.pay('{{ $snapToken }}', {
             onSuccess: function(result){
-                window.location.href = '{{ route("payment.success") }}';
+                window.location.href = '{{ route("payment.success") }}?order_id={{ $transaction->order_id }}';
             },
             onPending: function(result){
-                window.location.href = '{{ route("payment.success") }}';
+                window.location.href = '{{ route("payment.success") }}?order_id={{ $transaction->order_id }}';
             },
             onError: function(result){
-                window.location.href = '{{ route("payment.failed") }}';
+                window.location.href = '{{ route("payment.failed") }}?order_id={{ $transaction->order_id }}';
             },
             onClose: function(){
                 document.getElementById('pay-button').disabled = false;
@@ -84,4 +82,4 @@
         });
     };
 </script>
-@endsection
+</x-app-layout>

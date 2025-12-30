@@ -5,7 +5,7 @@
                 <!-- Book Cover -->
                 <div class="md:w-1/3 bg-gray-200">
                     @if($book->cover_image)
-                        <img src="{{ Storage::url($book->cover_image) }}" 
+                        <img src="{{ Str::startsWith($book->cover_image, ['http://', 'https://']) ? $book->cover_image : Storage::url($book->cover_image) }}" 
                              alt="{{ $book->title }}"
                              class="w-full h-full object-cover">
                     @else
@@ -65,15 +65,22 @@
                             <div>
                                 <p class="text-sm text-gray-500">Price</p>
                                 <p class="text-3xl font-bold text-indigo-600">
-                                    Rp {{ number_format($book->price, 0, ',', '.') }}
+                                    @if($isFree)
+                                        Free
+                                    @else
+                                        Rp {{ number_format($book->price, 0, ',', '.') }}
+                                    @endif
                                 </p>
                             </div>
                             @auth
-                                @if(auth()->user()->hasAccessToBook($book->id))
-                                    <a href="{{ route('book.read', [$book->id, $book->chapters->first()->id ?? 1]) }}" 
-                                       class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
-                                        Read Now
-                                    </a>
+                                @if($isFree || auth()->user()->hasAccessToBook($book->id))
+                                    <button wire:click="startReading" 
+                                            wire:loading.attr="disabled"
+                                            type="button"
+                                            class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center">
+                                        <span wire:loading.remove wire:target="startReading">Read Now</span>
+                                        <span wire:loading wire:target="startReading">Processing...</span>
+                                    </button>
                                 @else
                                     <a href="{{ route('checkout', $book->id) }}" 
                                        class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
@@ -81,10 +88,17 @@
                                     </a>
                                 @endif
                             @else
-                                <a href="{{ route('login') }}" 
-                                   class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
-                                    Login to Buy
-                                </a>
+                                @if($isFree)
+                                    <a href="{{ route('login') }}" 
+                                       class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                        Login to Read
+                                    </a>
+                                @else
+                                    <a href="{{ route('login') }}" 
+                                       class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                        Login to Buy
+                                    </a>
+                                @endif
                             @endauth
                         </div>
                     </div>

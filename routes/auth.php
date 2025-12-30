@@ -18,6 +18,8 @@ Route::middleware('guest')->group(function () {
         ->name('password.reset');
 });
 
+use App\Livewire\Actions\Logout;
+
 Route::middleware('auth')->group(function () {
     Volt::route('verify-email', 'pages.auth.verify-email')
         ->name('verification.notice');
@@ -28,4 +30,9 @@ Route::middleware('auth')->group(function () {
 
     Volt::route('confirm-password', 'pages.auth.confirm-password')
         ->name('password.confirm');
+
+    Route::post('logout', function (Logout $logout) {
+        $logout();
+        return redirect('/');
+    })->name('logout');
 });

@@ -23,9 +23,11 @@ class ChapterResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('book_id')
-                    ->required()
-                    ->numeric(),
+                Forms\Components\Select::make('book_id')
+                    ->relationship('book', 'title')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
                 Forms\Components\TextInput::make('title')
                     ->required()
                     ->maxLength(255),
@@ -34,7 +36,8 @@ class ChapterResource extends Resource
                     ->numeric(),
                 Forms\Components\Textarea::make('content')
                     ->required()
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->rows(10),
                 Forms\Components\Toggle::make('is_preview')
                     ->required(),
             ]);
@@ -44,9 +47,9 @@ class ChapterResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('book_id')
-                    ->numeric()
-                    ->sortable(),
+                Tables\Columns\TextColumn::make('book.title')
+                    ->sortable()
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('title')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('chapter_number')
@@ -63,8 +66,10 @@ class ChapterResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultGroup('book.title')
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('book')
+                    ->relationship('book', 'title'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

@@ -5,7 +5,6 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\BookResource\Pages;
 use App\Filament\Resources\BookResource\RelationManagers;
 use App\Models\Book;
-use App\Services\OpenLibraryService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -58,10 +57,20 @@ class BookResource extends Resource
                     ->rows(4)
                     ->columnSpanFull(),
                     
+                Forms\Components\Placeholder::make('current_cover_image')
+                    ->label('Current Cover Image')
+                    ->content(fn ($record) => $record && $record->cover_image 
+                        ? new \Illuminate\Support\HtmlString('<img src="' . $record->cover_image . '" style="height: 200px; max-width: 100%; object-fit: contain; border-radius: 8px;">') 
+                        : 'No image available')
+                    ->visible(fn ($record) => $record && $record->cover_image)
+                    ->columnSpanFull(),
+
                 Forms\Components\FileUpload::make('cover_image')
+                    ->label('Change Cover Image')
                     ->image()
                     ->directory('covers')
                     ->imagePreviewHeight('250')
+                    ->dehydrated(fn ($state) => filled($state))
                     ->columnSpanFull(),
                     
                 Forms\Components\Grid::make(2)
@@ -75,18 +84,19 @@ class BookResource extends Resource
                             ->required()
                             ->numeric()
                             ->default(0)
-                            ->prefix('Rp'),
+                            ->prefix('Rp')
+                            ->rules([
+                                fn ($record) => function (string $attribute, $value, \Closure $fail) use ($record) {
+                                    if ($value > 0 && $record && $record->chapters()->where('is_preview', false)->doesntExist()) {
+                                        $fail("To set a price, this book must have at least one premium (non-preview) chapter. Please add premium chapters below or set price to 0.");
+                                    }
+                                },
+                            ]),
                     ]),
                     
                 Forms\Components\Toggle::make('is_published')
                     ->label('Published')
                     ->default(false),
-                    
-                Forms\Components\TextInput::make('openlibrary_id')
-                    ->label('OpenLibrary ID')
-                    ->disabled()
-                    ->dehydrated(false)
-                    ->helperText('Automatically set when importing from OpenLibrary'),
             ]);
     }
 
@@ -133,45 +143,40 @@ class BookResource extends Resource
             ])
             ->headerActions([
                 Tables\Actions\Action::make('import')
-                    ->label('Import from OpenLibrary')
-                    ->icon('heroicon-o-cloud-arrow-down')
-                    ->color('success')
+                    ->label('Import from Project Gutenberg')
+                    ->icon('heroicon-o-book-open')
+                    ->color('info')
                     ->form([
-                        Forms\Components\Radio::make('import_type')
-                            ->label('Search by')
-                            ->options([
-                                'isbn' => 'ISBN',
-                                'title' => 'Title',
-                            ])
-                            ->default('isbn')
-                            ->required()
-                            ->live(),
-                            
-                        Forms\Components\TextInput::make('search_value')
-                            ->label(fn ($get) => $get('import_type') === 'isbn' ? 'ISBN' : 'Book Title')
-                            ->required()
-                            ->placeholder(fn ($get) => $get('import_type') === 'isbn' ? 'e.g., 9780134685991' : 'e.g., The Great Gatsby'),
+                        Forms\Components\Select::make('gutenberg_book_id')
+                            ->label('Search Project Gutenberg')
+                            ->placeholder('Search by title or author...')
+                            ->searchable()
+                            ->getSearchResultsUsing(fn (string $search) => 
+                                collect((new \App\Services\GutenbergService())->search($search))
+                                    ->mapWithKeys(fn ($result) => [$result['id'] => $result['title'] . ' - ' . ($result['authors'][0]['name'] ?? 'Unknown')])
+                                    ->toArray()
+                            )
+                            ->required(),
                     ])
                     ->action(function (array $data) {
-                        $service = new OpenLibraryService();
+                        $service = new \App\Services\GutenbergService();
                         
                         try {
-                            $book = $service->importBook(
-                                $data['search_value'],
-                                $data['import_type']
-                            );
+                            $book = $service->import($data['gutenberg_book_id']);
                             
                             if ($book) {
                                 Notification::make()
                                     ->title('Book imported successfully!')
-                                    ->body("'{$book->title}' has been added to your library.")
+                                    ->body("'{$book->title}' has been added to your library with " . $book->chapters()->count() . " chapters.")
                                     ->success()
                                     ->send();
+
+                                return redirect()->to(BookResource::getUrl('edit', ['record' => $book]));
                             } else {
                                 Notification::make()
-                                    ->title('Book not found')
-                                    ->body('No book found with the provided ' . $data['import_type'])
-                                    ->warning()
+                                    ->title('Import failed')
+                                    ->body('Could not import the selected book.')
+                                    ->danger()
                                     ->send();
                             }
                         } catch (\Exception $e) {

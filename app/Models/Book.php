@@ -16,7 +16,6 @@ class Book extends Model
         'published_date',
         'price',
         'is_published',
-        'openlibrary_id',
     ];
 
     protected $casts = [
@@ -43,5 +42,10 @@ class Book extends Model
     public function previewChapters()
     {
         return $this->hasMany(Chapter::class)->where('is_preview', true)->orderBy('chapter_number');
+    }
+
+    public function isFree(): bool
+    {
+        return $this->price == 0 || $this->chapters()->where('is_preview', false)->doesntExist();
     }
 }

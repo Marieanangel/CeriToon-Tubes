@@ -13,77 +13,32 @@ class OpenLibraryService
     protected $baseUrl = 'https://openlibrary.org';
 
     /**
-     * Search for books by ISBN
+     * Search for books by ISBN using the Books API
      */
     public function searchByIsbn(string $isbn): ?array
     {
-        $response = Http::get("{$this->baseUrl}/isbn/{$isbn}");
+        // Use the Books API with jscmd=data to get full details in one go
+        $response = Http::get("{$this->baseUrl}/api/books", [
+            'bibkeys' => "ISBN:{$isbn}",
+            'format' => 'json',
+            'jscmd' => 'data'
+        ]);
 
         if ($response->successful()) {
-            return $this->fetchWorkData($response->json());
+            $data = $response->json();
+            $key = "ISBN:{$isbn}";
+            
+            // The API returns { "ISBN:123": { ...data... } }
+            if (isset($data[$key])) {
+                return $data[$key];
+            }
         }
 
         return null;
     }
 
     /**
-     * Search for books by title
-     */
-    public function searchByTitle(string $title, int $page = 1): array
-    {
-        $response = Http::get("{$this->baseUrl}/search.json", [
-            'q' => $title,
-            'page' => $page,
-        ]);
-
-        if ($response->successful()) {
-            $data = $response->json();
-            return $data['docs'] ?? [];
-        }
-
-        return [];
-    }
-
-    /**
-     * Fetch complete work data from OpenLibrary
-     */
-    protected function fetchWorkData(array $bookData): ?array
-    {
-        // Get the work key from the book data
-        $workKey = null;
-        if (isset($bookData['works']) && count($bookData['works']) > 0) {
-            $workKey = $bookData['works'][0]['key'];
-        }
-
-        if (!$workKey) {
-            return $bookData;
-        }
-
-        // Fetch work details
-        $workResponse = Http::get("{$this->baseUrl}{$workKey}.json");
-        
-        if ($workResponse->successful()) {
-            $workData = $workResponse->json();
-            
-            // Fetch author details
-            if (isset($workData['authors']) && count($workData['authors']) > 0) {
-                $authorKey = $workData['authors'][0]['author']['key'];
-                $authorResponse = Http::get("{$this->baseUrl}{$authorKey}.json");
-                
-                if ($authorResponse->successful()) {
-                    $workData['author_details'] = $authorResponse->json();
-                }
-            }
-
-            // Merge book and work data
-            return array_merge($bookData, ['work_data' => $workData]);
-        }
-
-        return $bookData;
-    }
-
-    /**
-     * Import a book from OpenLibrary by ISBN or work ID
+     * Import a book from OpenLibrary by ISBN
      */
     public function importBook(string $identifier, string $type = 'isbn'): ?Book
     {
@@ -91,11 +46,6 @@ class OpenLibraryService
 
         if ($type === 'isbn') {
             $data = $this->searchByIsbn($identifier);
-        } elseif ($type === 'work') {
-            $response = Http::get("{$this->baseUrl}/works/{$identifier}.json");
-            if ($response->successful()) {
-                $data = ['work_data' => $response->json()];
-            }
         }
 
         if (!$data) {
@@ -106,65 +56,64 @@ class OpenLibraryService
     }
 
     /**
-     * Map OpenLibrary data to our database schema and create book
+     * Map OpenLibrary data (from Books API jscmd=data) to our database schema
      */
     protected function mapAndCreateBook(array $data): Book
     {
-        $workData = $data['work_data'] ?? [];
-        
         // Extract title
-        $title = $workData['title'] ?? $data['title'] ?? 'Unknown Title';
+        $title = $data['title'] ?? 'Unknown Title';
 
         // Extract and create/find author
         $authorName = 'Unknown Author';
-        if (isset($workData['author_details']['name'])) {
-            $authorName = $workData['author_details']['name'];
-        } elseif (isset($data['authors']) && count($data['authors']) > 0) {
-            $authorName = $data['authors'][0]['name'] ?? 'Unknown Author';
+        if (isset($data['authors']) && count($data['authors']) > 0) {
+            $authorName = $data['authors'][0]['name'];
         }
 
         $author = Author::firstOrCreate(
-            ['name' => $authorName],
-            ['bio' => $workData['author_details']['bio']['value'] ?? null]
+            ['name' => $authorName]
         );
 
         // Extract description
         $description = null;
-        if (isset($workData['description'])) {
-            $description = is_array($workData['description']) 
-                ? ($workData['description']['value'] ?? null) 
-                : $workData['description'];
+        // Sometimes description is at top level, sometimes not available in simple data view
+        // The 'data' view usually doesn't provide full description like 'works', but we can check
+        if (isset($data['notes'])) {
+             $description = $data['notes'];
         }
 
         // Extract cover image
         $coverImage = null;
-        if (isset($data['covers']) && count($data['covers']) > 0) {
-            $coverImage = "https://covers.openlibrary.org/b/id/{$data['covers'][0]}-L.jpg";
-        } elseif (isset($workData['covers']) && count($workData['covers']) > 0) {
-            $coverImage = "https://covers.openlibrary.org/b/id/{$workData['covers'][0]}-L.jpg";
+        if (isset($data['cover']) && isset($data['cover']['large'])) {
+            $coverImage = $data['cover']['large'];
+        } elseif (isset($data['cover']) && isset($data['cover']['medium'])) {
+            $coverImage = $data['cover']['medium'];
         }
 
         // Extract ISBN
         $isbn = null;
-        if (isset($data['isbn_13']) && count($data['isbn_13']) > 0) {
-            $isbn = $data['isbn_13'][0];
-        } elseif (isset($data['isbn_10']) && count($data['isbn_10']) > 0) {
-            $isbn = $data['isbn_10'][0];
+        if (isset($data['identifiers']['isbn_13']) && count($data['identifiers']['isbn_13']) > 0) {
+            $isbn = $data['identifiers']['isbn_13'][0];
+        } elseif (isset($data['identifiers']['isbn_10']) && count($data['identifiers']['isbn_10']) > 0) {
+            $isbn = $data['identifiers']['isbn_10'][0];
         }
 
         // Extract publisher and publish date
-        $publisher = $data['publishers'][0] ?? null;
+        $publisher = null;
+        if (isset($data['publishers']) && count($data['publishers']) > 0) {
+            $publisher = $data['publishers'][0]['name'];
+        }
+        
         $publishedDate = $data['publish_date'] ?? null;
 
-        // Extract OpenLibrary work ID
+        // Extract OpenLibrary ID
         $openLibraryId = null;
-        if (isset($workData['key'])) {
-            $openLibraryId = str_replace('/works/', '', $workData['key']);
+        if (isset($data['key'])) {
+            $openLibraryId = str_replace('/books/', '', $data['key']);
         }
 
         // Create or update book
         $book = Book::updateOrCreate(
-            ['openlibrary_id' => $openLibraryId],
+            ['isbn' => $isbn], // Use ISBN as unique identifier if possible, or fallback
             [
                 'title' => $title,
                 'author_id' => $author->id,
@@ -173,22 +122,26 @@ class OpenLibraryService
                 'isbn' => $isbn,
                 'publisher' => $publisher,
                 'published_date' => $this->parseDate($publishedDate),
-                'price' => 0, // Default price, admin can update
-                'is_published' => false, // Admin needs to review and publish
+                'openlibrary_id' => $openLibraryId,
+                'price' => 0,
+                'is_published' => false,
             ]
         );
 
         // Extract and attach subjects as genres
-        if (isset($workData['subjects'])) {
+        if (isset($data['subjects'])) {
             $genres = [];
-            $subjects = array_slice($workData['subjects'], 0, 5); // Limit to 5 genres
+            $subjects = array_slice($data['subjects'], 0, 5); 
             
             foreach ($subjects as $subject) {
-                $genre = Genre::firstOrCreate(
-                    ['slug' => Str::slug($subject)],
-                    ['name' => $subject]
-                );
-                $genres[] = $genre->id;
+                $subjectName = $subject['name'] ?? $subject; // API might return object or string
+                if (is_string($subjectName)) {
+                    $genre = Genre::firstOrCreate(
+                        ['slug' => Str::slug($subjectName)],
+                        ['name' => $subjectName]
+                    );
+                    $genres[] = $genre->id;
+                }
             }
             
             $book->genres()->sync($genres);
