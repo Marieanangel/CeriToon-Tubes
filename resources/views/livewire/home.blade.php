@@ -11,9 +11,9 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($books as $book)
                     <a href="{{ route('book.detail', $book->id) }}" 
-                       class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                       class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col h-full">
                         <!-- Book Cover -->
-                        <div class="aspect-[3/4] bg-gray-200 relative">
+                        <div class="h-96 bg-gray-200 relative shrink-0 overflow-hidden">
                             @auth
                                 @if(!in_array($book->id, $purchasedBookIds))
                                     <button wire:click.prevent.stop="toggleWishlist({{ $book->id }})"
@@ -45,8 +45,8 @@
                         </div>
                         
                         <!-- Book Info -->
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-2">{{ $book->title }}</h3>
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-2 h-14 overflow-hidden">{{ $book->title }}</h3>
                             <p class="text-sm text-gray-600 mb-2">{{ $book->author->name }}</p>
                             
                             <!-- Genres -->
@@ -61,7 +61,7 @@
                             @endif
                             
                             <!-- Price -->
-                            <div class="flex items-center justify-between mt-3">
+                            <div class="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
                                 <span class="text-lg font-bold text-indigo-600">
                                     @if($book->isFree())
                                         Free

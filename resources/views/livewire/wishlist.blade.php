@@ -10,9 +10,9 @@
             <!-- Books Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @foreach($books as $book)
-                    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col h-full">
                         <!-- Book Cover -->
-                        <div class="aspect-[3/4] bg-gray-200">
+                        <div class="h-96 bg-gray-200 shrink-0 overflow-hidden">
                             @if($book->cover_image)
                                 <img src="{{ Str::startsWith($book->cover_image, ['http://', 'https://']) ? $book->cover_image : Storage::url($book->cover_image) }}" 
                                      alt="{{ $book->title }}"
@@ -27,12 +27,12 @@
                         </div>
                         
                         <!-- Book Info -->
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-2">{{ $book->title }}</h3>
+                        <div class="p-4 flex flex-col flex-grow">
+                            <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-2 h-14 overflow-hidden">{{ $book->title }}</h3>
                             <p class="text-sm text-gray-600 mb-3">{{ $book->author->name }}</p>
                             
                             <a href="{{ route('book.detail', $book->id) }}" 
-                               class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center font-bold py-2 px-4 rounded-lg transition-colors">
+                               class="block w-full bg-indigo-600 hover:bg-indigo-700 text-white text-center font-bold py-2 px-4 rounded-lg transition-colors mt-auto">
                                 View Details
                             </a>
                         </div>
