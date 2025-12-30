@@ -53,4 +53,9 @@ class Book extends Model
     {
         return $this->hasMany(ReadingProgress::class);
     }
+
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
 }

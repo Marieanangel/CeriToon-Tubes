@@ -79,6 +79,16 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(ReadingProgress::class);
     }
 
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function wishlistedBooks()
+    {
+        return $this->belongsToMany(Book::class, 'wishlists');
+    }
+
     public function hasReadChapter($chapterId): bool
     {
         return $this->chapterReads()->where('chapter_id', $chapterId)->exists();

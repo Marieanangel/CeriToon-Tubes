@@ -19,6 +19,7 @@ Route::get('/book/{bookId}/chapter/{chapterId}', ChapterPreview::class)->name('c
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/my-collection', MyCollection::class)->name('my-collection');
+    Route::get('/wishlist', App\Livewire\Wishlist::class)->name('wishlist');
     
     Route::get('/checkout/{bookId}', [CheckoutController::class, 'checkout'])->name('checkout');
     Route::get('/payment/success', [CheckoutController::class, 'success'])->name('payment.success');

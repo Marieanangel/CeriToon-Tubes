@@ -10,6 +10,7 @@ class BookDetail extends Component
     public Book $book;
     
     public bool $isFree = false;
+    public bool $isWishlisted = false;
     
     public function mount($id)
     {
@@ -17,6 +18,30 @@ class BookDetail extends Component
             ->findOrFail($id);
             
         $this->isFree = $this->book->isFree();
+
+        if (auth()->check()) {
+            $this->isWishlisted = $this->book->wishlists()
+                ->where('user_id', auth()->id())
+                ->exists();
+        }
+    }
+    
+    public function toggleWishlist()
+    {
+        if (!auth()->check()) {
+            return redirect()->route('login');
+        }
+
+        if ($this->isWishlisted) {
+            $this->book->wishlists()->where('user_id', auth()->id())->delete();
+            $this->isWishlisted = false;
+        } else {
+            \App\Models\Wishlist::create([
+                'user_id' => auth()->id(),
+                'book_id' => $this->book->id,
+            ]);
+            $this->isWishlisted = true;
+        }
     }
     
     public function startReading()

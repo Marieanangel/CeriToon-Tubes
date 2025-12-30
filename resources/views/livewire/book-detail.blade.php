@@ -79,34 +79,52 @@
                                     @endif
                                 </p>
                             </div>
-                            @auth
-                                @if($isFree || auth()->user()->hasAccessToBook($book->id))
-                                    <button wire:click="startReading" 
+                            <div class="flex items-center gap-3">
+                                @auth
+                                    @if($isFree || auth()->user()->hasAccessToBook($book->id))
+                                        <button wire:click="startReading" 
+                                                wire:loading.attr="disabled"
+                                                type="button"
+                                                class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center">
+                                            <span wire:loading.remove wire:target="startReading">Read Now</span>
+                                            <span wire:loading wire:target="startReading">Processing...</span>
+                                        </button>
+                                    @else
+                                        <a href="{{ route('checkout', $book->id) }}" 
+                                           class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                            Buy Now
+                                        </a>
+                                        <button wire:click="toggleWishlist" 
+                                                wire:loading.attr="disabled"
+                                                class="p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors {{ $isWishlisted ? 'text-red-500 bg-red-50 border-red-200' : 'text-gray-400 hover:text-red-500' }}"
+                                                title="{{ $isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist' }}">
+                                            <svg class="w-6 h-6" fill="{{ $isWishlisted ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                            </svg>
+                                        </button>
+                                    @endif
+                                @else
+                                    @if($isFree)
+                                        <a href="{{ route('login') }}" 
+                                           class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                            Login to Read
+                                        </a>
+                                    @else
+                                        <a href="{{ route('login') }}" 
+                                           class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
+                                            Login to Buy
+                                        </a>
+                                    @endif
+                                    <button wire:click="toggleWishlist" 
                                             wire:loading.attr="disabled"
-                                            type="button"
-                                            class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors flex items-center justify-center">
-                                        <span wire:loading.remove wire:target="startReading">Read Now</span>
-                                        <span wire:loading wire:target="startReading">Processing...</span>
+                                            class="p-3 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors {{ $isWishlisted ? 'text-red-500 bg-red-50 border-red-200' : 'text-gray-400 hover:text-red-500' }}"
+                                            title="Add to Wishlist">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                        </svg>
                                     </button>
-                                @else
-                                    <a href="{{ route('checkout', $book->id) }}" 
-                                       class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
-                                        Buy Now
-                                    </a>
-                                @endif
-                            @else
-                                @if($isFree)
-                                    <a href="{{ route('login') }}" 
-                                       class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
-                                        Login to Read
-                                    </a>
-                                @else
-                                    <a href="{{ route('login') }}" 
-                                       class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition-colors">
-                                        Login to Buy
-                                    </a>
-                                @endif
-                            @endauth
+                                @endauth
+                            </div>
                         </div>
                     </div>
                 </div>

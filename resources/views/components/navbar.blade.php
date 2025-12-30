@@ -14,6 +14,9 @@
                     <a href="{{ route('my-collection') }}" class="text-white hover:text-gray-200 font-medium">
                         My Collection
                     </a>
+                    <a href="{{ route('wishlist') }}" class="text-white hover:text-gray-200 font-medium">
+                        Wishlist
+                    </a>
                     
                     <!-- User Dropdown -->
                     <div class="relative" x-data="{ open: false }">
