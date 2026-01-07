@@ -1,7 +1,7 @@
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
-name: Build and deploy ASP.Net Core app to Azure Web App - ceritoon-tubes
+name: Build and deploy PHP app to Azure Web App - ceritoon-tubes
 
 on:
   push:
@@ -18,22 +18,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up .NET Core
-        uses: actions/setup-dotnet@v4
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
-          dotnet-version: '8.x'
+          php-version: '8.3'
 
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
+      - name: Check if composer.json exists
+        id: check_files
+        uses: andstor/file-existence-action@v1
+        with:
+          files: 'composer.json'
 
-      - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+      - name: Run composer install if composer.json exists
+        if: steps.check_files.outputs.files_exists == 'true'
+        run: composer validate --no-check-publish && composer install --prefer-dist --no-progress
+
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
-          name: .net-app
-          path: ${{env.DOTNET_ROOT}}/myapp
+          name: php-app
+          path: .
 
   deploy:
     runs-on: ubuntu-latest
@@ -46,18 +51,18 @@ jobs:
       - name: Download artifact from build job
         uses: actions/download-artifact@v4
         with:
-          name: .net-app
+          name: php-app
       
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_EA89E9FDA3AC42E38276F25BAC5171F2 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_B32017E3E29E4FE4B78696A49A6823FF }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_2FBDE81A606A4178A86B3433A0B63621 }}
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_00DBE632DAF64C8F98A5E132281C8396 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_C64C739F297C4D43B27A5C5AA960847A }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_82F61FF1200541DFA0DBA3DF95C9D9B9 }}
 
-      - name: Deploy to Azure Web App
-        id: deploy-to-webapp
+      - name: 'Deploy to Azure Web App'
         uses: azure/webapps-deploy@v3
+        id: deploy-to-webapp
         with:
           app-name: 'ceritoon-tubes'
           slot-name: 'Production'
